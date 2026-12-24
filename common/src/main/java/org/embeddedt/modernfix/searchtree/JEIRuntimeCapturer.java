@@ -26,8 +26,4 @@ public class JEIRuntimeCapturer implements IModPlugin {
         runtimeHandle = jeiRuntime;
     }
 
-    @Override
-    public void onRuntimeUnavailable() {
-        runtimeHandle = null;
-    }
 }
