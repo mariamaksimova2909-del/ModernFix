@@ -35,13 +35,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * from a post-bake event. Replace that eager event with ModernFix's per-model
  * bake callback so models can stay lazy when dynamic resources are enabled.
  */
-@Mixin(DiagonalFencesFabricClient.class)
+@Mixin(value = DiagonalFencesFabricClient.class, remap = false)
 @ClientOnlyMixin
 @RequiresMod("diagonalfences")
 public abstract class MultipartAppenderMixin {
     private static final Map<Block, Map<BlockState, Direction>> MODERNFIX$STATE_MAPS = new ConcurrentHashMap<>();
 
-    @Inject(method = "onInitializeClient", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "onInitializeClient", at = @At("HEAD"), cancellable = true, remap = false)
     private void modernfix$registerDynamicBakingHook(CallbackInfo ci) {
         // The original initializer only registers DiagonalFencesClient's
         // BAKING_COMPLETED listener. ModernFix now performs the same transform
