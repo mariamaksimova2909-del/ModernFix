@@ -6,16 +6,22 @@ architectury {
     common(rootProject.enabled_platforms.split(","))
 }
 
+repositories {
+    maven { url "https://api.modrinth.com/maven" }
+}
+
 dependencies {
     // We depend on fabric loader here to use the fabric @Environment annotations and get the mixin dependencies
     // Do NOT use other classes from fabric loader
     modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"))
 
-    modCompileOnly("dev.latvian.mods:kubejs:${kubejs_version}") {
+    // KubeJS Fabric for Minecraft 1.19 (Modrinth Maven)
+    modCompileOnly("maven.modrinth:umyGl7zF:bwX6yAak") {
         transitive = false
     }
-    modApi("dev.latvian.mods:rhino:${rhino_version}") {
+    // Minecraft 1.19 Fabric build of Rhino, used by the KubeJS integration.
+    modApi("maven.modrinth:sk9knFPE:bsrlks7Z") {
         transitive = false
     }
     modApi("me.shedaniel:RoughlyEnoughItems-api:${rei_version}") {
@@ -27,12 +33,16 @@ dependencies {
     modCompileOnly("appeng:appliedenergistics2-fabric:${appeng_version}") {
         transitive = false
     }
-    modCompileOnly("curse.maven:diagonal-fences-458048:${diagonal_fences_version}")
+    // Fabric 1.19 release of Diagonal Fences.
+    modCompileOnly("maven.modrinth:IKARgflD:R3s9LanO") { transitive = false }
     modCompileOnly "curse.maven:spark-361579:${rootProject.spark_version}"
-    // compile against the JEI API but do not include it at runtime
-    modCompileOnly("mezz.jei:jei-${minecraft_version}-common:${jei_version}")
-    modCompileOnly("mezz.jei:jei-${minecraft_version}-gui:${jei_version}")
-    modCompileOnly("mezz.jei:jei-${minecraft_version}-lib:${jei_version}")
+
+    // JEI 11.1.1 for Minecraft 1.19 publishes common-api, common, core and Fabric artifacts.
+    modCompileOnly("mezz.jei:jei-1.19-common-api:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-common:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-core:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-fabric:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-fabric-api:${jei_version}") { transitive = false }
     // Remove the next line if you don't want to depend on the API
     // modApi "me.shedaniel:architectury:${rootProject.architectury_version}"
 }

@@ -50,7 +50,7 @@ public class REIBackedSearchTree extends DummySearchTree<ItemStack> {
             this.searchManager.updateFilter(pSearchText);
             List stacks;
             try {
-                stacks = this.searchManager.getNow();
+                stacks = this.searchManager.get();
             } catch(RuntimeException e) {
                 ModernFix.LOGGER.error("Couldn't search for '" + pSearchText + "'", e);
                 stacks = Collections.emptyList();

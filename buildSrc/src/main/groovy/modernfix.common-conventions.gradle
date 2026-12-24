@@ -47,6 +47,16 @@ repositories {
         filter {
             includeGroup "appeng"
             includeGroup "vazkii.patchouli"
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "BlameJared"
+                url = "https://maven.blamejared.com"
+            }
+        }
+        filter {
             includeGroup "mezz.jei"
         }
     }

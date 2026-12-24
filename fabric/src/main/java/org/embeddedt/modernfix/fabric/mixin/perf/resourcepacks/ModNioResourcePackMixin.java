@@ -2,7 +2,6 @@ package org.embeddedt.modernfix.fabric.mixin.perf.resourcepacks;
 
 import net.fabricmc.fabric.impl.resource.loader.ModNioResourcePack;
 import net.fabricmc.loader.api.metadata.ModMetadata;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import org.embeddedt.modernfix.ModernFix;
 import org.embeddedt.modernfix.annotation.RequiresMod;
@@ -16,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -31,7 +29,10 @@ public abstract class ModNioResourcePackMixin implements ICachingResourcePack {
     @Shadow(remap = false) @Final private ModMetadata modInfo;
     private PackResourcesCacheEngine cacheEngine;
 
-    @Inject(method = "<init>", at = @At("RETURN"))
+    // Fabric's internal resource-pack class has constructor signatures that vary
+    // between Fabric API releases. Match by the stable <init> name instead of
+    // baking one release's mapped parameter descriptor into the refmap.
+    @Inject(method = "<init>", at = @At("RETURN"), remap = false)
     private void cacheResources(CallbackInfo ci) {
         invalidateCache();
         PackResourcesCacheEngine.track(this);
@@ -65,8 +66,10 @@ public abstract class ModNioResourcePackMixin implements ICachingResourcePack {
         }
     }
 
-    @Inject(method = "hasResource", at = @At(value = "INVOKE", target = "Lnet/fabricmc/fabric/impl/resource/loader/ModNioResourcePack;getPath(Ljava/lang/String;)Ljava/nio/file/Path;"), cancellable = true, locals = LocalCapture.CAPTURE_FAILHARD)
-    private void useCacheForExistence(PackType type, ResourceLocation id, CallbackInfoReturnable<Boolean> cir, String filename) {
+    // Fabric API 0.6.1 (used by Minecraft 1.19) exposes this as hasResource(String).
+    // Avoid LocalCapture: local variable layouts differ between Fabric API builds.
+    @Inject(method = "hasResource", at = @At("HEAD"), cancellable = true)
+    private void useCacheForExistence(String filename, CallbackInfoReturnable<Boolean> cir) {
         if(cacheEngine != null && (filename.startsWith("assets/") || filename.startsWith("data/")))
             cir.setReturnValue(this.cacheEngine.hasResource(filename));
     }

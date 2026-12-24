@@ -1,5 +1,6 @@
 package org.embeddedt.modernfix.common.mixin.feature.remove_chat_signing;
 
+import com.mojang.authlib.minecraft.UserApiService;
 import net.minecraft.client.multiplayer.ProfileKeyPairManager;
 import org.embeddedt.modernfix.annotation.ClientOnlyMixin;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +17,7 @@ public class ProfileKeyPairManagerMixin {
      * @reason never use the key pair
      */
     @Overwrite
-    private CompletableFuture<Optional<?>> readOrFetchProfileKeyPair(Optional<?> optional) {
+    private CompletableFuture<Optional<?>> readOrFetchProfileKeyPair(UserApiService userApiService) {
         return CompletableFuture.completedFuture(Optional.empty());
     }
 }
