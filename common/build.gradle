@@ -33,12 +33,14 @@ dependencies {
     modCompileOnly("appeng:appliedenergistics2-fabric:${appeng_version}") {
         transitive = false
     }
-    modCompileOnly("curse.maven:diagonal-fences-458048:${diagonal_fences_version}")
+    // The CurseForge file ID previously used here pointed to a sources-only JAR.
+    modCompileOnly("maven.modrinth:IKARgflD:R3s9LanO") { transitive = false }
     modCompileOnly "curse.maven:spark-361579:${rootProject.spark_version}"
-    // JEI Fabric for Minecraft 1.19 (contains the API classes needed for compilation)
-    modCompileOnly("maven.modrinth:u6dRKJwZ:SgbwJgxl") {
-        transitive = false
-    }
+    // JEI 11.1.1 for Minecraft 1.19 is split into common/core/Fabric artifacts.
+    modCompileOnly("mezz.jei:jei-1.19-common:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-core:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-fabric:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-fabric-api:${jei_version}") { transitive = false }
     // Remove the next line if you don't want to depend on the API
     // modApi "me.shedaniel:architectury:${rootProject.architectury_version}"
 }
