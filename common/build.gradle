@@ -16,7 +16,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"))
 
-    modCompileOnly("dev.latvian.mods:kubejs:${kubejs_version}") {
+    // KubeJS Fabric for Minecraft 1.19 (Modrinth Maven)
+    modCompileOnly("maven.modrinth:umyGl7zF:bwX6yAak") {
         transitive = false
     }
     // Minecraft 1.19 Fabric build of Rhino, used by the KubeJS integration.
@@ -34,10 +35,10 @@ dependencies {
     }
     modCompileOnly("curse.maven:diagonal-fences-458048:${diagonal_fences_version}")
     modCompileOnly "curse.maven:spark-361579:${rootProject.spark_version}"
-    // compile against the JEI API but do not include it at runtime
-    modCompileOnly("mezz.jei:jei-${minecraft_version}-common:${jei_version}")
-    modCompileOnly("mezz.jei:jei-${minecraft_version}-gui:${jei_version}")
-    modCompileOnly("mezz.jei:jei-${minecraft_version}-lib:${jei_version}")
+    // JEI Fabric for Minecraft 1.19 (contains the API classes needed for compilation)
+    modCompileOnly("maven.modrinth:u6dRKJwZ:SgbwJgxl") {
+        transitive = false
+    }
     // Remove the next line if you don't want to depend on the API
     // modApi "me.shedaniel:architectury:${rootProject.architectury_version}"
 }
