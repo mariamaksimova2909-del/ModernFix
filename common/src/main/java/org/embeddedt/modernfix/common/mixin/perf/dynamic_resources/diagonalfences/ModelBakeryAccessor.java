@@ -3,6 +3,7 @@ package org.embeddedt.modernfix.common.mixin.perf.dynamic_resources.diagonalfenc
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
+import org.embeddedt.modernfix.annotation.ClientOnlyMixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
@@ -11,6 +12,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
  * non-public accessor class, which is not present in every published artifact.
  */
 @Mixin(ModelBakery.class)
+@ClientOnlyMixin
 public interface ModelBakeryAccessor {
     @Invoker("cacheAndQueueDependencies")
     void modernfix$callCacheAndQueueDependencies(ResourceLocation location, UnbakedModel model);
