@@ -3,7 +3,6 @@ package org.embeddedt.modernfix.searchtree;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.runtime.IJeiRuntime;
-import mezz.jei.library.runtime.JeiRuntime;
 import net.minecraft.resources.ResourceLocation;
 import org.embeddedt.modernfix.ModernFix;
 
@@ -11,9 +10,9 @@ import java.util.Optional;
 
 @JeiPlugin
 public class JEIRuntimeCapturer implements IModPlugin {
-    private static JeiRuntime runtimeHandle = null;
+    private static IJeiRuntime runtimeHandle = null;
 
-    public static Optional<JeiRuntime> runtime() {
+    public static Optional<IJeiRuntime> runtime() {
         return Optional.ofNullable(runtimeHandle);
     }
 
@@ -24,7 +23,7 @@ public class JEIRuntimeCapturer implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
-        runtimeHandle = (JeiRuntime)jeiRuntime;
+        runtimeHandle = jeiRuntime;
     }
 
     @Override

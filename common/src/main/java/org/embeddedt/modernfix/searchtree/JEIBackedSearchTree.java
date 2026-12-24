@@ -1,91 +1,106 @@
 package org.embeddedt.modernfix.searchtree;
 
-import mezz.jei.api.ingredients.ITypedIngredient;
-import mezz.jei.gui.ingredients.IngredientFilter;
-import mezz.jei.gui.ingredients.IngredientFilterApi;
-import mezz.jei.library.runtime.JeiRuntime;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.searchtree.RefreshableSearchTree;
 import net.minecraft.world.item.ItemStack;
 import org.embeddedt.modernfix.ModernFix;
 import org.embeddedt.modernfix.platform.ModernFixPlatformHooks;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
  * Uses JEI to handle search tree lookups.
+ *
+ * JEI's implementation classes are internal and their package layout differs between
+ * releases. Use the public runtime hook and reflectively call the same uncached search
+ * method, avoiding compile-time references to JEI implementation classes.
  */
 public class JEIBackedSearchTree extends DummySearchTree<ItemStack> {
     private final boolean filteringByTag;
     private String lastSearchText = "";
     private final List<ItemStack> listCache = new ArrayList<>();
 
-    private static final Field filterField;
-    private static final MethodHandle getIngredientListUncached;
-
-    static {
-        MethodHandle m;
-        Field f;
-        try {
-            Method jeiMethod = IngredientFilter.class.getDeclaredMethod("getIngredientListUncached", String.class);
-            jeiMethod.setAccessible(true);
-            m = MethodHandles.lookup().unreflect(jeiMethod);
-            f = IngredientFilterApi.class.getDeclaredField("ingredientFilter");
-            f.setAccessible(true);
-        } catch(ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
-            m = null;
-            f = null;
+    private static Method findMethod(Class<?> type, String name, Class<?>... parameterTypes)
+            throws NoSuchMethodException {
+        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+            try {
+                Method method = current.getDeclaredMethod(name, parameterTypes);
+                method.setAccessible(true);
+                return method;
+            } catch (NoSuchMethodException ignored) {
+                // Check the superclass; some JEI releases move the implementation one level up.
+            }
         }
-        getIngredientListUncached = m;
-        filterField = f;
+        throw new NoSuchMethodException(type.getName() + "#" + name);
+    }
+
+    private static Object invokeUncachedSearch(Object filter, String searchText) throws ReflectiveOperationException {
+        Method method = findMethod(filter.getClass(), "getIngredientListUncached", String.class);
+        return method.invoke(filter, searchText);
+    }
+
+    private static Object extractIngredient(Object value) throws ReflectiveOperationException {
+        if (value instanceof ItemStack) {
+            return value;
+        }
+        Method method = findMethod(value.getClass(), "getIngredient");
+        return method.invoke(value);
+    }
+
+    private void addSearchResult(Object value) {
+        try {
+            Object ingredient = extractIngredient(value);
+            if (ingredient instanceof ItemStack stack) {
+                listCache.add(stack);
+            }
+        } catch (ReflectiveOperationException e) {
+            ModernFix.LOGGER.error("Could not read an ingredient from the JEI search result", e);
+        }
     }
 
     public JEIBackedSearchTree(boolean filteringByTag) {
         this.filteringByTag = filteringByTag;
     }
+
     @Override
-    public List<ItemStack> search(String pSearchText) {
-        Optional<JeiRuntime> runtime = JEIRuntimeCapturer.runtime();
-        if(runtime.isPresent()) {
-            IngredientFilterApi iFilterApi = (IngredientFilterApi)runtime.get().getIngredientFilter();
-            IngredientFilter filter;
-            try {
-                filter = (IngredientFilter)filterField.get(iFilterApi);
-            } catch(ReflectiveOperationException e) {
-                ModernFix.LOGGER.error(e);
-                return Collections.emptyList();
-            }
-            return this.searchJEI(filter, pSearchText);
-        } else {
-            /* Use the default, dummy implementation */
-            return super.search(pSearchText);
+    public List<ItemStack> search(String searchText) {
+        Optional<IJeiRuntime> runtime = JEIRuntimeCapturer.runtime();
+        if (runtime.isPresent()) {
+            Object ingredientFilter = runtime.get().getIngredientFilter();
+            return this.searchJEI(ingredientFilter, searchText);
         }
+        // Use the default, dummy implementation when JEI is not ready yet.
+        return super.search(searchText);
     }
 
-    private List<ItemStack> searchJEI(IngredientFilter filter, String pSearchText) {
-        if(!pSearchText.equals(lastSearchText)) {
+    private List<ItemStack> searchJEI(Object filter, String searchText) {
+        if (!searchText.equals(lastSearchText)) {
             listCache.clear();
-            Stream<ITypedIngredient<?>> ingredients;
-            String finalSearchTerm = filteringByTag ? ("$" + pSearchText) : pSearchText;
+            String finalSearchTerm = filteringByTag ? ("$" + searchText) : searchText;
             try {
-                ingredients = (Stream<ITypedIngredient<?>>)getIngredientListUncached.invokeExact(filter, finalSearchTerm);
-            } catch(Throwable e) {
-                ModernFix.LOGGER.error("Error searching", e);
-                ingredients = Stream.empty();
-            }
-            ingredients.toList().forEach(ingredient -> {
-                if(ingredient.getIngredient() instanceof ItemStack) {
-                    listCache.add((ItemStack)ingredient.getIngredient());
+                Object result = invokeUncachedSearch(filter, finalSearchTerm);
+                if (result instanceof Stream<?> stream) {
+                    stream.forEach(this::addSearchResult);
+                } else if (result instanceof Iterable<?> iterable) {
+                    StreamSupport.stream(iterable.spliterator(), false).forEach(this::addSearchResult);
+                } else if (result != null && result.getClass().isArray()) {
+                    Object[] values = (Object[]) result;
+                    Stream.of(values).forEach(this::addSearchResult);
+                } else {
+                    throw new IllegalStateException("Unexpected JEI search result type: " +
+                            (result == null ? "null" : result.getClass().getName()));
                 }
-            });
-            lastSearchText = pSearchText;
+                lastSearchText = searchText;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                ModernFix.LOGGER.error("Error searching JEI ingredients; using ModernFix's default search tree", e);
+                return super.search(searchText);
+            }
         }
         return listCache;
     }
@@ -98,7 +113,8 @@ public class JEIBackedSearchTree extends DummySearchTree<ItemStack> {
 
         @Override
         public boolean canUse() {
-            return ModernFixPlatformHooks.INSTANCE.modPresent("jei") && !ModernFixPlatformHooks.INSTANCE.modPresent("emi") && getIngredientListUncached != null && filterField != null;
+            return ModernFixPlatformHooks.INSTANCE.modPresent("jei")
+                    && !ModernFixPlatformHooks.INSTANCE.modPresent("emi");
         }
 
         @Override

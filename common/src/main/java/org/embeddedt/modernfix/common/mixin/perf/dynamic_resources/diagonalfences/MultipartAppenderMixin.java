@@ -2,7 +2,6 @@ package org.embeddedt.modernfix.common.mixin.perf.dynamic_resources.diagonalfenc
 
 import fuzs.diagonalfences.api.world.level.block.DiagonalBlock;
 import fuzs.diagonalfences.client.model.MultipartAppender;
-import fuzs.diagonalfences.mixin.client.accessor.ModelBakeryAccessor;
 import net.minecraft.client.renderer.block.model.multipart.MultiPart;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.UnbakedModel;
@@ -42,7 +41,7 @@ public abstract class MultipartAppenderMixin {
                 if(originalModel instanceof MultiPart multipart) {
                     Block block = multipart.definition.getOwner();
                     if((block instanceof FenceBlock || block instanceof IronBarsBlock) && block instanceof DiagonalBlock diagonalBlock && diagonalBlock.hasProperties()) {
-                        appendDiagonalSelectors(((ModelBakeryAccessor)bakery)::diagonalfences$callCacheAndQueueDependencies, multipart, block instanceof IronBarsBlock);
+                        appendDiagonalSelectors(((ModelBakeryAccessor)bakery)::modernfix$callCacheAndQueueDependencies, multipart, block instanceof IronBarsBlock);
                     }
                 }
                 return originalModel;

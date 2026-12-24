@@ -33,12 +33,15 @@ dependencies {
     modCompileOnly("appeng:appliedenergistics2-fabric:${appeng_version}") {
         transitive = false
     }
-    // The CurseForge file ID previously used here pointed to a sources-only JAR.
+    // Fabric 1.19 release of Diagonal Fences.
     modCompileOnly("maven.modrinth:IKARgflD:R3s9LanO") { transitive = false }
     modCompileOnly "curse.maven:spark-361579:${rootProject.spark_version}"
-    // JEI 11.1.1 for Minecraft 1.19 is split into common/core/Fabric artifacts.
+
+    // JEI 11.1.1 for Minecraft 1.19 is split across common, GUI, library and Fabric artifacts.
     modCompileOnly("mezz.jei:jei-1.19-common:${jei_version}") { transitive = false }
     modCompileOnly("mezz.jei:jei-1.19-core:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-gui:${jei_version}") { transitive = false }
+    modCompileOnly("mezz.jei:jei-1.19-lib:${jei_version}") { transitive = false }
     modCompileOnly("mezz.jei:jei-1.19-fabric:${jei_version}") { transitive = false }
     modCompileOnly("mezz.jei:jei-1.19-fabric-api:${jei_version}") { transitive = false }
     // Remove the next line if you don't want to depend on the API
