@@ -31,7 +31,10 @@ public abstract class ModNioResourcePackMixin implements ICachingResourcePack {
     @Shadow(remap = false) @Final private ModMetadata modInfo;
     private PackResourcesCacheEngine cacheEngine;
 
-    @Inject(method = "<init>", at = @At("RETURN"))
+    // Fabric's internal resource-pack class has constructor signatures that vary
+    // between Fabric API releases. Match by the stable <init> name instead of
+    // baking one release's mapped parameter descriptor into the refmap.
+    @Inject(method = "<init>", at = @At("RETURN"), remap = false)
     private void cacheResources(CallbackInfo ci) {
         invalidateCache();
         PackResourcesCacheEngine.track(this);
