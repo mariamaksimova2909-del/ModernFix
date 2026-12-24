@@ -153,7 +153,7 @@ public class ClientMixinValidator {
     }
 
     private Collection<Object> getTargets(TypeElement annotatedMixinClass) {
-        Collection<? extends TypeMirror> clzsses = Set.of();
+        Collection<?> clzsses = Set.of();
         Collection<? extends String> imaginaries = Set.of();
         TypeMirror MixinElement = elemUtils.getTypeElement(Mixin.class.getName()).asType();
         for (var mirror : annotatedMixinClass.getAnnotationMirrors()) {
@@ -166,7 +166,6 @@ public class ClientMixinValidator {
 
             clzsses = wrappedClzss.stream()
             .map(AnnotationValue::getValue)
-            .map(TypeMirror.class::cast)
             .collect(Collectors.toSet());
 
             @SuppressWarnings("unchecked")
