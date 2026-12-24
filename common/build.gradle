@@ -6,6 +6,10 @@ architectury {
     common(rootProject.enabled_platforms.split(","))
 }
 
+repositories {
+    maven { url "https://api.modrinth.com/maven" }
+}
+
 dependencies {
     // We depend on fabric loader here to use the fabric @Environment annotations and get the mixin dependencies
     // Do NOT use other classes from fabric loader
@@ -15,7 +19,8 @@ dependencies {
     modCompileOnly("dev.latvian.mods:kubejs:${kubejs_version}") {
         transitive = false
     }
-    modApi("dev.latvian.mods:rhino:${rhino_version}") {
+    // Minecraft 1.19 Fabric build of Rhino, used by the KubeJS integration.
+    modApi("maven.modrinth:sk9knFPE:bsrlks7Z") {
         transitive = false
     }
     modApi("me.shedaniel:RoughlyEnoughItems-api:${rei_version}") {
