@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.embeddedt.modernfix.ModernFixClient;
 import org.embeddedt.modernfix.annotation.ClientOnlyMixin;
 import org.embeddedt.modernfix.annotation.RequiresMod;
@@ -67,10 +68,10 @@ public abstract class MultipartAppenderMixin {
                 Map<BlockState, Direction> stateMap = MODERNFIX$STATE_MAPS.computeIfAbsent(block, key -> {
                     BlockState defaultState = key.defaultBlockState();
                     Map<BlockState, Direction> directions = new HashMap<>(4);
-                    directions.put(defaultState.setValue(FenceBlock.NORTH, true), Direction.NORTH);
-                    directions.put(defaultState.setValue(FenceBlock.EAST, true), Direction.EAST);
-                    directions.put(defaultState.setValue(FenceBlock.SOUTH, true), Direction.SOUTH);
-                    directions.put(defaultState.setValue(FenceBlock.WEST, true), Direction.WEST);
+                    directions.put(defaultState.setValue(BlockStateProperties.NORTH, true), Direction.NORTH);
+                    directions.put(defaultState.setValue(BlockStateProperties.EAST, true), Direction.EAST);
+                    directions.put(defaultState.setValue(BlockStateProperties.SOUTH, true), Direction.SOUTH);
+                    directions.put(defaultState.setValue(BlockStateProperties.WEST, true), Direction.WEST);
                     return Collections.unmodifiableMap(directions);
                 });
 
